@@ -16,18 +16,19 @@ test("server renders the QuantOS submission experience", async () => {
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /<title>QuantOS/);
-  assert.match(html, /Capital follows evidence/);
-  assert.match(html, /Research graveyard/);
-  assert.match(html, /Run the evidence review/);
+  assert.match(html, /Stop funding ideas/);
+  assert.match(html, /QuantOS helps you decide which ideas deserve to survive/);
+  assert.match(html, /WALLETEDGE EVM/);
+  assert.match(html, /Request beta access/);
   assert.doesNotMatch(html, /Your site is taking shape|Codex is working/);
 });
 
 test("includes the staged evidence review implementation", async () => {
   const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  assert.match(source, /QUANTOS EVIDENCE REVIEW/);
-  assert.match(source, /REQUIRED BEFORE PROMOTION/);
-  assert.match(source, /Metrics computed before AI review/);
-  assert.match(source, /analysisStages/);
+  assert.match(source, /QUANTOS IS CHALLENGING THE EVIDENCE/);
+  assert.match(source, /Run full evidence review/);
+  assert.match(source, /Decision Lab/);
+  assert.match(source, /Evidence vault/);
   assert.match(source, /CAPITAL DECISION/);
 });
 

@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://quantos-research-os.rajesh-uc.chatgpt.site"),
-  title: "QuantOS — AI-Native Quantitative Research",
-  description: "An evidence-driven research operating system that audits hypotheses, rejects weak strategies, and promotes only qualified experiments.",
+  title: "QuantOS — Stop Funding Weak Trading Ideas",
+  description: "QuantOS turns quantitative hypotheses into audited capital decisions before weak research consumes months of work or real money.",
   openGraph: {
     title: "QuantOS — Capital follows evidence.",
     description: "An AI-native operating system for disciplined quantitative research.",

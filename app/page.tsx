@@ -1,388 +1,74 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 type Decision = "CONDITIONAL GO" | "CONTINUE COLLECTING" | "REVIEW" | "REJECT";
-
+type View = "PORTFOLIO" | "COMMITTEE" | "EVIDENCE" | "GRAVEYARD";
 type Experiment = {
-  id: string;
-  name: string;
-  family: string;
-  market: string;
-  stage: string;
-  decision: Decision;
-  updated: string;
-  hypothesis: string;
-  sample: string;
-  expectancy: string;
-  confidence: number;
-  integrity: number;
-  capacity: string;
-  friction: string;
-  evidence: string[];
-  flags: string[];
-  rationale: string;
-  hash: string;
-  sourcePath: string;
-  exclusions: string;
-  missingEvidence: string[];
-  killedBy?: string;
-  capitalProtected?: string;
+  id:string; name:string; family:string; market:string; decision:Decision; question:string; finding:string;
+  sample:string; expectancy:string; gross?:string; confidence:number; integrity:number; capacity:string; friction:string;
+  rationale:string; next:string; evidence:string[]; flags:string[]; hash:string; sourcePath:string; exclusions:string;
+  missingEvidence:string[]; protected?:string; killedBy?:string;
 };
 
 const experiments: Experiment[] = [
-  {
-    id: "ace1-funding",
-    name: "Funding Divergence",
-    family: "ACE1",
-    market: "Coinbase perpetuals",
-    stage: "Sandbox",
-    decision: "CONDITIONAL GO",
-    updated: "14 min ago",
-    hypothesis: "Extreme funding dislocations mean-revert when open interest confirms crowded positioning.",
-    sample: "312 signals",
-    expectancy: "+18.4 bps",
-    confidence: 78,
-    integrity: 98,
-    capacity: "$180k est.",
-    friction: "6.2 bps",
-    evidence: ["1C staged ledger", "Funding + OI snapshot", "Cost sensitivity grid"],
-    flags: ["Regime concentration", "Live sample pending"],
-    rationale: "Net expectancy remains positive after conservative friction, but evidence is concentrated in two volatility regimes. Advance only to capped paper deployment while collecting an independent live sample.",
-    hash: "4f7a9c2e…01b8",
-    sourcePath: "evidence/ace1-funding-divergence.json",
-    exclusions: "18 duplicate or stale signals",
-    missingEvidence: ["Independent live regime sample", "Paper fills under stressed volatility"],
-  },
-  {
-    id: "ace1-crowded",
-    name: "Crowded Long Reversal",
-    family: "ACE1",
-    market: "Crypto futures",
-    stage: "Sandbox",
-    decision: "CONTINUE COLLECTING",
-    updated: "2 hr ago",
-    hypothesis: "Crowded long positioning creates short-horizon downside asymmetry after momentum exhaustion.",
-    sample: "94 signals",
-    expectancy: "+9.1 bps",
-    confidence: 61,
-    integrity: 96,
-    capacity: "$95k est.",
-    friction: "7.0 bps",
-    evidence: ["1A research ledger", "Exclusion register", "Bootstrap intervals"],
-    flags: ["Underpowered sample", "Wide confidence interval"],
-    rationale: "The direction is promising, but the sample is too small and the net edge is fragile under the high-friction scenario. Preserve the hypothesis and continue collection without capital promotion.",
-    hash: "d93be817…a6c0",
-    sourcePath: "evidence/ace1-crowded-long.json",
-    exclusions: "11 signals outside liquidity gate",
-    missingEvidence: ["206 additional qualified signals", "Tighter confidence interval"],
-  },
-  {
-    id: "ace2-ofi",
-    name: "OFI Microstructure",
-    family: "ACE2",
-    market: "Prediction markets",
-    stage: "Live evidence",
-    decision: "REVIEW",
-    updated: "Yesterday",
-    hypothesis: "Order-flow imbalance predicts near-term price movement in thin event contracts.",
-    sample: "1,842 fills",
-    expectancy: "+11.7 bps",
-    confidence: 73,
-    integrity: 91,
-    capacity: "$28k est.",
-    friction: "4.8 bps",
-    evidence: ["Fill ledger", "Queue-position audit", "Contract cohort report"],
-    flags: ["Limited capacity", "Selection bias review"],
-    rationale: "Observed edge survives recorded costs, but small capacity and possible contract-selection bias require an auditor review before any expansion.",
-    hash: "087cba34…ef72",
-    sourcePath: "evidence/ace2-ofi-microstructure.json",
-    exclusions: "63 fills with incomplete queue state",
-    missingEvidence: ["Independent contract-selection audit"],
-  },
-  {
-    id: "walletedge-evm",
-    name: "WalletEdge EVM",
-    family: "WalletEdge",
-    market: "On-chain wallets",
-    stage: "Paper",
-    decision: "REJECT",
-    updated: "3 days ago",
-    hypothesis: "Consistently profitable wallets can be identified and followed with enough speed to retain their edge.",
-    sample: "427 wallets",
-    expectancy: "+2.3 bps",
-    confidence: 39,
-    integrity: 94,
-    capacity: "$12k est.",
-    friction: "21.6 bps",
-    evidence: ["EVM wallet cohort", "Latency study", "Throughput model"],
-    flags: ["Edge lost after latency", "Commercially insignificant", "Low throughput"],
-    rationale: "Headline wallet returns do not survive realistic detection latency, gas, and execution costs. Expected throughput is insufficient to justify further engineering. Archive the experiment and retain its evidence.",
-    hash: "a14d772c…93fe",
-    sourcePath: "evidence/walletedge-evm.json",
-    exclusions: "71 wallets failed activity and liquidity gates",
-    missingEvidence: [],
-    killedBy: "Latency + execution friction",
-    capitalProtected: "$18k engineering estimate",
-  },
-  {
-    id: "ace3-ta",
-    name: "Altcoin TA Ensemble",
-    family: "ACE3",
-    market: "Altcoin spot",
-    stage: "Research",
-    decision: "REJECT",
-    updated: "6 days ago",
-    hypothesis: "A multi-indicator technical ensemble generalizes across liquid altcoins.",
-    sample: "6,208 trades",
-    expectancy: "−4.7 bps",
-    confidence: 22,
-    integrity: 99,
-    capacity: "$240k est.",
-    friction: "13.1 bps",
-    evidence: ["Walk-forward report", "Fee stress test", "Parameter stability map"],
-    flags: ["Negative net EV", "Parameter instability", "Overfit risk"],
-    rationale: "Gross results disappear after fees and slippage, while parameter choices are unstable across folds. The strategy fails both economic and generalization gates.",
-    hash: "c2881fe0…5da9",
-    sourcePath: "evidence/ace3-altcoin-ta.json",
-    exclusions: "412 trades outside walk-forward windows",
-    missingEvidence: [],
-    killedBy: "Negative net EV after costs",
-    capitalProtected: "$25k pilot allocation",
-  },
-  {
-    id: "ace3-incentives",
-    name: "Protocol Incentives",
-    family: "ACE3",
-    market: "DeFi protocols",
-    stage: "Research",
-    decision: "REJECT",
-    updated: "8 days ago",
-    hypothesis: "New protocol incentives create repeatable, capacity-scalable yield opportunities.",
-    sample: "38 protocols",
-    expectancy: "+6.0 bps",
-    confidence: 44,
-    integrity: 88,
-    capacity: "$42k est.",
-    friction: "9.4 bps",
-    evidence: ["Protocol cohort", "Dilution model", "Operational risk memo"],
-    flags: ["Smart-contract risk", "High operational load", "Weak risk-adjusted return"],
-    rationale: "Incremental yield is too small relative to contract, bridge, and operational risk. The opportunity does not clear the commercial viability gate.",
-    hash: "fe880d19…2ca1",
-    sourcePath: "evidence/ace3-protocol-incentives.json",
-    exclusions: "9 protocols failed custody constraints",
-    missingEvidence: [],
-    killedBy: "Weak risk-adjusted return",
-    capitalProtected: "$40k operational budget",
-  },
+  {id:"ace1-funding",name:"Funding Divergence",family:"ACE1",market:"Crypto futures",decision:"CONDITIONAL GO",question:"Can extreme funding reveal overcrowded futures positions before they unwind?",finding:"The signal retains +18.4 bps after costs, but most evidence comes from only two volatility regimes.",sample:"312 signals",expectancy:"+18.4 bps",gross:"+24.6 bps",confidence:78,integrity:98,capacity:"$180k",friction:"6.2 bps",rationale:"The economics survive conservative costs, but the evidence is concentrated in two market regimes. The system may advance only to a capped paper test.",next:"Run a capped paper test and collect an independent live sample.",evidence:["Staged signal ledger","Funding + open-interest snapshot","Cost sensitivity model"],flags:["Regime concentration","Live sample pending"],hash:"4f7a9c2e…01b8",sourcePath:"evidence/ace1-funding-divergence.json",exclusions:"18 duplicate or stale signals",missingEvidence:["Independent live-regime sample","Paper fills during stressed volatility"]},
+  {id:"ace1-crowded",name:"Crowded Long Reversal",family:"ACE1",market:"Crypto futures",decision:"CONTINUE COLLECTING",question:"Does exhausted momentum make crowded long positions vulnerable to reversal?",finding:"The direction is promising, but 94 qualified signals are not enough to separate signal from luck.",sample:"94 signals",expectancy:"+9.1 bps",gross:"+16.1 bps",confidence:61,integrity:96,capacity:"$95k",friction:"7.0 bps",rationale:"The sample is underpowered and the remaining edge is fragile in the high-cost scenario. No capital should be allocated yet.",next:"Collect 206 more qualified signals, then review again.",evidence:["Research ledger","Exclusion register","Bootstrap confidence intervals"],flags:["Small sample","Wide confidence range"],hash:"d93be817…a6c0",sourcePath:"evidence/ace1-crowded-long.json",exclusions:"11 signals outside liquidity rules",missingEvidence:["206 additional signals","Narrower confidence interval"]},
+  {id:"ace2-ofi",name:"Order-Flow Imbalance",family:"ACE2",market:"Prediction markets",decision:"REVIEW",question:"Can order-flow imbalance predict short-term moves in event markets?",finding:"Recorded fills show positive economics, but capacity is small and contract selection may be biased.",sample:"1,842 fills",expectancy:"+11.7 bps",gross:"+16.5 bps",confidence:73,integrity:91,capacity:"$28k",friction:"4.8 bps",rationale:"The observed edge survives recorded costs, but an independent audit must challenge how contracts were selected before exposure expands.",next:"Complete the selection-bias audit.",evidence:["Trade fill ledger","Queue-position audit","Contract cohort report"],flags:["Limited capacity","Selection bias review"],hash:"087cba34…ef72",sourcePath:"evidence/ace2-ofi-microstructure.json",exclusions:"63 fills with incomplete queue state",missingEvidence:["Independent contract-selection audit"]},
+  {id:"walletedge-evm",name:"WalletEdge EVM",family:"WalletEdge",market:"On-chain wallets",decision:"REJECT",question:"Can profitable wallets be found and followed before their edge disappears?",finding:"The wallets looked profitable—until detection delay, gas, and execution costs consumed the usable edge.",sample:"427 wallets",expectancy:"+2.3 bps",gross:"+23.9 bps",confidence:39,integrity:94,capacity:"$12k",friction:"21.6 bps",rationale:"Headline returns do not survive realistic detection latency and execution costs. Throughput is too low to justify more engineering.",next:"Archive the strategy and reuse its latency research.",evidence:["427-wallet cohort","Detection-latency study","Throughput economics model"],flags:["Edge lost after latency","Low throughput","Commercially weak"],hash:"a14d772c…93fe",sourcePath:"evidence/walletedge-evm.json",exclusions:"71 wallets failed activity or liquidity rules",missingEvidence:[],protected:"$18k",killedBy:"Latency + trading costs"},
+  {id:"ace3-ta",name:"Altcoin TA Ensemble",family:"ACE3",market:"Altcoin spot",decision:"REJECT",question:"Can a technical-indicator ensemble work across liquid altcoins?",finding:"6,208 trades became unprofitable after fees, and the winning parameters changed across test periods.",sample:"6,208 trades",expectancy:"−4.7 bps",gross:"+8.4 bps",confidence:22,integrity:99,capacity:"$240k",friction:"13.1 bps",rationale:"Gross results disappear after fees and slippage while parameters are unstable. The strategy fails economic and generalization tests.",next:"Stop tuning this strategy family.",evidence:["Walk-forward test","Fee stress test","Parameter stability map"],flags:["Negative after costs","Parameter instability","Overfit risk"],hash:"c2881fe0…5da9",sourcePath:"evidence/ace3-altcoin-ta.json",exclusions:"412 trades outside test windows",missingEvidence:[],protected:"$25k",killedBy:"Negative return after costs"},
+  {id:"ace3-incentives",name:"Protocol Incentives",family:"ACE3",market:"DeFi protocols",decision:"REJECT",question:"Do protocol incentives create repeatable and scalable yield?",finding:"The extra yield did not compensate for contract, bridge, custody, and operating risk.",sample:"38 protocols",expectancy:"+6.0 bps",gross:"+15.4 bps",confidence:44,integrity:88,capacity:"$42k",friction:"9.4 bps",rationale:"The incremental yield is too small relative to operational and smart-contract risk. It fails the commercial viability test.",next:"Archive the idea and retain the risk framework.",evidence:["38-protocol cohort","Reward dilution model","Operational risk memo"],flags:["Smart-contract risk","High operating load","Weak risk-adjusted return"],hash:"fe880d19…2ca1",sourcePath:"evidence/ace3-protocol-incentives.json",exclusions:"9 protocols failed custody rules",missingEvidence:[],protected:"$40k",killedBy:"Weak risk-adjusted return"},
 ];
 
-const decisionLabel: Record<Decision, string> = {
-  "CONDITIONAL GO": "Conditional go",
-  "CONTINUE COLLECTING": "Collecting",
-  REVIEW: "In review",
-  REJECT: "Rejected",
-};
-
-const experimentStory: Record<string, { question: string; finding: string; meaning: string; next: string }> = {
-  "ace1-funding": {
-    question: "Can extreme funding reveal overcrowded futures positions before they unwind?",
-    finding: "The signal retains +18.4 bps after modeled costs, but most evidence comes from only two volatility regimes.",
-    meaning: "Promising enough to preserve, not proven enough to receive unrestricted capital.",
-    next: "Collect an independent live sample through a new market regime.",
-  },
-  "ace1-crowded": {
-    question: "Does exhausted momentum make crowded long positions vulnerable to reversal?",
-    finding: "Directionally positive, but only 94 qualified signals leave a wide confidence interval.",
-    meaning: "The idea may be real; the current evidence cannot distinguish signal from luck.",
-    next: "Reach 300 qualified signals before another promotion review.",
-  },
-  "ace2-ofi": {
-    question: "Can order-flow imbalance predict short-horizon moves in event markets?",
-    finding: "Recorded fills show positive net expectancy, with limited capacity and possible selection bias.",
-    meaning: "Economically interesting, but an independent audit must challenge how contracts were selected.",
-    next: "Complete the selection-bias audit before expanding exposure.",
-  },
-  "walletedge-evm": {
-    question: "Can profitable on-chain wallets be identified and followed before their edge disappears?",
-    finding: "Wallet returns look attractive in isolation, but detection latency and 21.6 bps of friction overwhelm the usable edge.",
-    meaning: "The strategy is technically possible and commercially weak—the exact kind of false promise QuantOS should stop.",
-    next: "Archive the strategy and retain its latency research for future systems.",
-  },
-  "ace3-ta": {
-    question: "Can a technical-indicator ensemble generalize across liquid altcoins?",
-    finding: "6,208 trades produce negative net expectancy after fees, while parameters change across test windows.",
-    meaning: "The apparent gross performance was cost-sensitive and overfit.",
-    next: "Reject this family; do not spend capital tuning it further.",
-  },
-  "ace3-incentives": {
-    question: "Do new protocol incentives create repeatable, scalable yield opportunities?",
-    finding: "Incremental yield does not compensate for contract, bridge, custody, and operational risk.",
-    meaning: "A positive headline yield is not the same as an investable opportunity.",
-    next: "Archive the research and reuse the operational-risk framework.",
-  },
-};
-
-const analysisStages = [
-  { label: "Locking evidence snapshot", detail: "Freeze inputs so the conclusion can be reproduced." },
-  { label: "Recomputing economics", detail: "Apply fees, latency, slippage, capacity, and throughput." },
-  { label: "Challenging the hypothesis", detail: "Search for weak samples, regime dependence, and selection bias." },
-  { label: "Applying promotion gates", detail: "Compare the surviving evidence with predefined capital rules." },
+const labels: Record<Decision,string> = {"CONDITIONAL GO":"Advance carefully","CONTINUE COLLECTING":"Need more evidence",REVIEW:"Needs review",REJECT:"Stop funding"};
+const stages = [
+  ["Freeze the record","Lock the exact inputs so the result can be reproduced."],
+  ["Rebuild the economics","Subtract fees, latency, slippage and operating costs."],
+  ["Try to break the idea","Check sample size, bias, regime dependence and overfitting."],
+  ["Apply capital rules","Compare the surviving evidence with predefined promotion gates."],
 ];
 
-export default function Home() {
-  const [view, setView] = useState<"PORTFOLIO" | "QUEUE" | "EVIDENCE" | "GRAVEYARD">("PORTFOLIO");
-  const [selectedId, setSelectedId] = useState(experiments[0].id);
-  const [filter, setFilter] = useState<"ALL" | "ACTIVE" | "REJECTED">("ALL");
-  const [committeeOpen, setCommitteeOpen] = useState(false);
-  const [committeeStage, setCommitteeStage] = useState(4);
-  const selected = experiments.find((item) => item.id === selectedId) ?? experiments[0];
-  const visible = useMemo(() => experiments.filter((item) => {
-    if (filter === "ACTIVE") return item.decision !== "REJECT";
-    if (filter === "REJECTED") return item.decision === "REJECT";
-    return true;
-  }), [filter]);
+export default function Home(){
+  const [entered,setEntered]=useState(false); const [view,setView]=useState<View>("PORTFOLIO");
+  const [selectedId,setSelectedId]=useState<string | null>(null); const [reviewOpen,setReviewOpen]=useState(false);
+  const [stage,setStage]=useState(0); const [beta,setBeta]=useState(false); const selected=experiments.find(x=>x.id===selectedId);
+  useEffect(()=>{if(!reviewOpen||stage>=stages.length)return;const timer=window.setTimeout(()=>setStage(x=>x+1),900);return()=>window.clearTimeout(timer)},[reviewOpen,stage]);
+  const run=(id:string)=>{setSelectedId(id);setStage(0);setReviewOpen(true)};
 
-  const rejected = experiments.filter((item) => item.decision === "REJECT");
-  const selectedStory = experimentStory[selected.id];
-  const openCommittee = () => {
-    setCommitteeOpen(true);
-    setCommitteeStage(0);
-  };
+  if(!entered)return <main className="landing">
+    <nav className="marketing-nav"><div className="logo"><b>Q</b><strong>QuantOS</strong></div><div><a href="#how">How it works</a><a href="#case">Case study</a><button onClick={()=>setEntered(true)}>Open live demo</button></div></nav>
+    <section className="hero">
+      <div className="hero-copy"><p className="kicker">AI-NATIVE QUANTITATIVE RESEARCH</p><h1>Stop funding ideas<br/><em>that only look profitable.</em></h1><p className="hero-lead">QuantOS turns a trading hypothesis into an audited capital decision—before weak research consumes months of work or real money.</p><div className="hero-cta"><button onClick={()=>setEntered(true)}>See how QuantOS works <span>→</span></button><a href="#case">View the $18k save</a></div><div className="proof"><div><strong>$83k</strong><span>modeled capital & effort protected</span></div><div><strong>6</strong><span>real hypotheses governed</span></div><div><strong>1 + AI</strong><span>independent research lab</span></div></div></div>
+      <div className="hero-story"><div className="story-head"><span>WALLETEDGE EVM</span><b>REAL CASE STUDY</b></div><p>The backtest looked profitable.</p><div className="economics"><span><small>HEADLINE EDGE</small><strong>+23.9 bps</strong></span><i>−</i><span><small>REAL-WORLD COSTS</small><strong>21.6 bps</strong></span><i>=</i><span className="bad"><small>USABLE EDGE</small><strong>+2.3 bps</strong></span></div><div className="stop-card"><span>QUANTOS DECISION</span><strong>STOP FUNDING</strong><p>Detection delay and execution costs erased the opportunity.</p></div><footer><b>$18,000</b> of additional engineering effort avoided</footer></div>
+    </section>
+    <section className="problem"><p>Most research tools help you produce more ideas.</p><h2>QuantOS helps you decide which ideas deserve to survive.</h2></section>
+    <section className="workflow" id="how"><div className="section-title"><p>FROM IDEA TO CAPITAL DECISION</p><h2>One governed workflow. No black-box verdicts.</h2></div><div className="steps">{[["01","Ask","Define a falsifiable question."],["02","Measure","Normalize the evidence."],["03","Challenge","Model costs and failure modes."],["04","Decide","Advance, collect, review, or stop."],["05","Remember","Keep every result reproducible."]].map(x=><article key={x[0]}><span>{x[0]}</span><h3>{x[1]}</h3><p>{x[2]}</p></article>)}</div></section>
+    <section className="case" id="case"><div><p className="kicker">WHY THIS MATTERS</p><h2>A technically successful project can still be a bad investment.</h2><p>WalletEdge analyzed 427 on-chain wallets. The engineering worked. The apparent returns were real. But after QuantOS modeled how late a follower would see each trade—and what it would cost to copy—the commercial case collapsed.</p><button onClick={()=>{setEntered(true);setView("COMMITTEE");setSelectedId("walletedge-evm")}}>Recreate the WalletEdge decision →</button></div><div className="case-numbers"><span><small>WALLETS ANALYZED</small><strong>427</strong></span><span><small>EDGE LOST TO FRICTION</small><strong>90%</strong></span><span><small>ENGINEERING AVOIDED</small><strong>$18k</strong></span></div></section>
+    <section className="beta"><p>Built for independent researchers and small teams</p><h2>Put evidence between your idea and your capital.</h2>{beta?<strong>✓ You’re on the early-access list.</strong>:<form onSubmit={e=>{e.preventDefault();setBeta(true)}}><input required type="email" placeholder="you@company.com" aria-label="Email address"/><button>Request beta access</button></form>}<small>Demo only · No live trading · No credentials required</small></section>
+  </main>;
 
-  useEffect(() => {
-    if (!committeeOpen || committeeStage >= analysisStages.length) return;
-    const timer = window.setTimeout(() => setCommitteeStage((stage) => stage + 1), 820);
-    return () => window.clearTimeout(timer);
-  }, [committeeOpen, committeeStage, selectedId]);
-
-  const selectView = (next: typeof view) => {
-    setView(next);
-    if (next === "GRAVEYARD") setFilter("REJECTED");
-  };
-
-  return (
-    <main className="app-shell">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark">Q</span><span>QuantOS</span><small>AI RESEARCH LAB</small></div>
-        <nav aria-label="Primary navigation">
-          <button className={`nav-item ${view === "PORTFOLIO" ? "active" : ""}`} onClick={() => selectView("PORTFOLIO")}><span>01</span> Research portfolio <b>6</b></button>
-          <button className={`nav-item ${view === "QUEUE" ? "active" : ""}`} onClick={() => selectView("QUEUE")}><span>02</span> Committee queue <b>3</b></button>
-          <button className={`nav-item ${view === "EVIDENCE" ? "active" : ""}`} onClick={() => selectView("EVIDENCE")}><span>03</span> Evidence registry</button>
-          <button className={`nav-item ${view === "GRAVEYARD" ? "active" : ""}`} onClick={() => selectView("GRAVEYARD")}><span>04</span> Research graveyard <b>3</b></button>
-        </nav>
-        <div className="sidebar-foot">
-          <div className="system-line"><i /> Evidence layer ready</div>
-          <p>BUILD WEEK DEMO · VERIFIED SNAPSHOTS</p>
-          <div className="builder"><span>RK</span><div><strong>Independent lab</strong><small>1 builder + AI</small></div></div>
-        </div>
-      </aside>
-
-      <section className="workspace">
-        <header className="topbar">
-          <div><p className="eyebrow">QUANTOS · {view.replace("_", " ")}</p><h1>{view === "GRAVEYARD" ? "Every no compounds knowledge." : view === "EVIDENCE" ? "Trust the record, then the rationale." : view === "QUEUE" ? "Judgment begins after measurement." : "Capital follows evidence."}</h1><p className="hero-support">An AI-native research organization built by one independent engineer.</p></div>
-          <div className="top-actions"><span className="snapshot">Snapshot · Jul 17, 2026</span><button onClick={openCommittee} className="primary">Analyze selected experiment <span>→</span></button></div>
-        </header>
-
-        <section className="scoreboard" aria-label="Portfolio summary">
-          <div><span>EXPERIMENTS</span><strong>06</strong><small>Across 4 research families</small></div>
-          <div><span>ACTIVE EVIDENCE</span><strong className="cyan">03</strong><small>1 qualified · 2 collecting</small></div>
-          <div><span>REJECTED</span><strong className="coral">03</strong><small>Capital protected</small></div>
-          <div><span>EVIDENCE INTEGRITY</span><strong className="green">94.3%</strong><small>23 / 24 checks passed</small></div>
-        </section>
-
-        {view === "PORTFOLIO" && <div className="content-grid">
-          <section className="portfolio-panel">
-            <div className="panel-heading">
-              <div><h2>Research portfolio</h2><p>Six questions. Six evidence packages. No result hidden.</p></div>
-              <div className="filters" aria-label="Filter experiments">
-                {(["ALL", "ACTIVE", "REJECTED"] as const).map((value) => <button key={value} className={filter === value ? "selected" : ""} onClick={() => setFilter(value)}>{value}</button>)}
-              </div>
-            </div>
-            <div className="experiment-list portfolio-cards">
-              {visible.map((item) => (
-                <button key={item.id} className={`experiment-row ${selectedId === item.id ? "selected" : ""}`} onClick={() => setSelectedId(item.id)}>
-                  <span className={`family family-${item.family.toLowerCase()}`}>{item.family.slice(0, 2)}</span>
-                  <span className="experiment-name"><small>{item.family} · {item.market}</small><strong>{item.name}</strong><em>{experimentStory[item.id].question}</em><span className="row-finding">{experimentStory[item.id].finding}</span></span>
-                  <span className="row-outcome"><small>QUANTOS DECISION</small><span className={`decision decision-${item.decision.toLowerCase().replaceAll(" ", "-")}`}>{decisionLabel[item.decision]}</span><b>{item.expectancy} net</b></span>
-                  <span className="chevron">›</span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <aside className="detail-panel">
-            <div className="detail-top">
-              <div><p className="eyebrow">RESEARCH BRIEF</p><h2>{selected.name}</h2><p>{selected.family} · {selected.market}</p></div>
-              <span className={`decision decision-${selected.decision.toLowerCase().replaceAll(" ", "-")}`}>{decisionLabel[selected.decision]}</span>
-            </div>
-            <div className="brief-question"><span>THE QUESTION</span><p>{selectedStory.question}</p></div>
-            <div className="brief-finding"><span>WHAT THE EVIDENCE SAYS</span><p>{selectedStory.finding}</p></div>
-            <div className="metric-grid">
-              <div><span>SAMPLE</span><strong>{selected.sample}</strong></div>
-              <div><span>NET EXPECTANCY</span><strong className={selected.expectancy.includes("−") ? "negative" : "positive"}>{selected.expectancy}</strong></div>
-              <div><span>CAPACITY</span><strong>{selected.capacity}</strong></div>
-              <div><span>FRICTION</span><strong>{selected.friction}</strong></div>
-            </div>
-            <div className="bar-group">
-              <div><span>Evidence confidence</span><b>{selected.confidence}%</b></div><progress value={selected.confidence} max="100" />
-              <div><span>Data integrity</span><b>{selected.integrity}%</b></div><progress className="integrity" value={selected.integrity} max="100" />
-            </div>
-            <div className="meaning-block"><span>WHY IT MATTERS</span><p>{selectedStory.meaning}</p></div>
-            <div className="evidence-block"><span>WHAT QUANTOS CHECKED</span>{selected.evidence.map((e) => <div key={e}><i>✓</i>{e}<small>verified</small></div>)}</div>
-            <div className="flags"><span>RISK FLAGS</span><div>{selected.flags.map((flag) => <b key={flag}>{flag}</b>)}</div></div>
-            <div className="provenance"><span>SNAPSHOT HASH</span><code>{selected.hash}</code><b>IMMUTABLE</b></div>
-            <button className="review-button" onClick={openCommittee}>Run the evidence review <span>→</span></button>
-          </aside>
-        </div>}
-
-        {view === "QUEUE" && <section className="single-panel">
-          <div className="section-intro"><div><p className="eyebrow">THREE RECORDS REQUIRE JUDGMENT</p><h2>Committee queue</h2></div><p>Deterministic metrics are locked before the model sees the evidence package.</p></div>
-          <div className="queue-grid">{experiments.filter((item) => item.decision !== "REJECT").map((item, index) => <article className="queue-card" key={item.id}>
-            <div className="queue-order">0{index + 1}</div><span className={`decision decision-${item.decision.toLowerCase().replaceAll(" ", "-")}`}>{decisionLabel[item.decision]}</span>
-            <h3>{item.name}</h3><p>{item.hypothesis}</p>
-            <dl><div><dt>Net EV</dt><dd>{item.expectancy}</dd></div><div><dt>Confidence</dt><dd>{item.confidence}%</dd></div><div><dt>Open evidence</dt><dd>{item.missingEvidence.length}</dd></div></dl>
-            <button onClick={() => { setSelectedId(item.id); openCommittee(); }}>Review evidence <span>→</span></button>
-          </article>)}</div>
-        </section>}
-
-        {view === "EVIDENCE" && <section className="single-panel">
-          <div className="section-intro"><div><p className="eyebrow">SANITIZED · LOCAL · READ ONLY</p><h2>Evidence registry</h2></div><p>Six normalized snapshots. No exchange connections, accounts, keys, or live capital.</p></div>
-          <div className="registry-head"><span>RECORD</span><span>SOURCE</span><span>CHECKS</span><span>SNAPSHOT</span></div>
-          <div className="registry-list">{experiments.map((item) => <button key={item.id} onClick={() => { setSelectedId(item.id); setView("PORTFOLIO"); }}>
-            <span><strong>{item.name}</strong><small>Schema v1.0 · {item.family}</small></span><code>{item.sourcePath}</code><span className="check-pass">✓ VERIFIED</span><code>{item.hash}</code>
-          </button>)}</div>
-          <div className="audit-strip"><div><span>24</span><small>DETERMINISTIC CHECKS</small></div><div><span>23</span><small>PASSED</small></div><div><span>01</span><small>DISCLOSED WARNING</small></div><div><span>100%</span><small>PROVENANCE ATTACHED</small></div></div>
-        </section>}
-
-        {view === "GRAVEYARD" && <section className="single-panel graveyard-panel">
-          <div className="section-intro"><div><p className="eyebrow">RESEARCH GRAVEYARD</p><h2>Ideas that did not deserve capital</h2></div><p>Rejection is a durable research output, not a hidden failure.</p></div>
-          <div className="graveyard-summary"><strong>03</strong><span>hypotheses rejected</span><strong>$83k</strong><span>capital and effort protected</span></div>
-          <div className="graveyard-grid">{rejected.map((item) => <article key={item.id}>
-            <div className="grave-marker">×</div><p className="eyebrow">{item.family} · {item.market}</p><h3>{item.name}</h3><p>{item.rationale}</p>
-            <dl><div><dt>KILLED BY</dt><dd>{item.killedBy}</dd></div><div><dt>PROTECTED</dt><dd>{item.capitalProtected}</dd></div><div><dt>RECORD</dt><dd>{item.hash}</dd></div></dl>
-            <button onClick={() => { setSelectedId(item.id); setView("PORTFOLIO"); }}>Inspect retained evidence →</button>
-          </article>)}</div>
-        </section>}
-      </section>
-
-      {committeeOpen && <div className="modal-backdrop" role="presentation">
-        <section className={`committee ${committeeStage >= analysisStages.length ? "decision-revealed" : "analysis-running"}`} role="dialog" aria-modal="true" aria-labelledby="committee-title">
-          <button className="modal-close" aria-label="Close committee decision" onClick={() => setCommitteeOpen(false)}>×</button>
-          {committeeStage < analysisStages.length ? <div className="analysis-experience">
-            <p className="eyebrow">QUANTOS EVIDENCE REVIEW</p><h2 id="committee-title">Should <em>{selected.name}</em> receive more capital?</h2>
-            <div className="analysis-progress"><i style={{width:`${((committeeStage + 1) / analysisStages.length) * 100}%`}} /></div>
-            <div className="analysis-layout"><div className="analysis-live"><span>NOW ANALYZING</span><strong>{analysisStages[committeeStage].label}</strong><p>{analysisStages[committeeStage].detail}</p><div className="analysis-numbers"><b>{selected.sample}<small>sample</small></b><b>{selected.expectancy}<small>net expectancy</small></b><b>{selected.friction}<small>modeled friction</small></b></div></div>
-            <ol>{analysisStages.map((stage, index) => <li className={index < committeeStage ? "complete" : index === committeeStage ? "active" : ""} key={stage.label}><span>{index < committeeStage ? "✓" : `0${index + 1}`}</span><div><strong>{stage.label}</strong><small>{index < committeeStage ? "Check complete" : index === committeeStage ? "Working…" : "Waiting"}</small></div></li>)}</ol></div>
-          </div> : <div className="decision-experience">
-            <p className="eyebrow">EVIDENCE REVIEW COMPLETE</p><h2 id="committee-title">{selected.name}</h2>
-            <div className={`verdict verdict-${selected.decision.toLowerCase().replaceAll(" ", "-")}`}><span>CAPITAL DECISION</span><strong>{selected.decision}</strong><small>{selectedStory.meaning}</small></div>
-            <div className="decision-grid"><div><span>WHY</span><p className="rationale">{selected.rationale}</p><div className="next-action"><span>NEXT ACTION</span><strong>{selectedStory.next}</strong></div></div><div className="citation-box"><span>EVIDENCE THAT DROVE THE DECISION</span>{selected.evidence.map((e, i) => <p key={e}><b>0{i + 1}</b> {e}</p>)}<div className="decision-metrics"><b>{selected.confidence}%<small>confidence</small></b><b>{selected.integrity}%<small>integrity</small></b></div></div></div>
-            {selected.missingEvidence.length > 0 && <div className="missing-box"><span>REQUIRED BEFORE PROMOTION</span>{selected.missingEvidence.map((item) => <p key={item}>— {item}</p>)}</div>}
-            <div className="committee-foot"><span>Metrics computed before AI review</span><span>Immutable record {selected.hash}</span><button onClick={() => setCommitteeStage(0)}>Run again</button></div>
-          </div>}
-        </section>
-      </div>}
-    </main>
-  );
+  const nav: [View,string,string][]=[["PORTFOLIO","Experiments","See what is being tested"],["COMMITTEE","Decision lab","Choose and analyze an idea"],["EVIDENCE","Evidence vault","Verify the research record"],["GRAVEYARD","Stopped ideas","See money and effort protected"]];
+  return <main className="product">
+    <header className="product-header"><button className="product-logo" onClick={()=>setEntered(false)}><b>Q</b><span><strong>QuantOS</strong><small>RESEARCH DECISION SYSTEM</small></span></button><nav>{nav.map(n=><button key={n[0]} className={view===n[0]?"active":""} onClick={()=>setView(n[0])}><strong>{n[1]}</strong><small>{n[2]}</small></button>)}</nav><button className="exit" onClick={()=>setEntered(false)}>About QuantOS</button></header>
+    <section className="product-main">
+      {view==="PORTFOLIO"&&<Portfolio onSelect={id=>{setSelectedId(id);setView("COMMITTEE")}}/>}
+      {view==="COMMITTEE"&&<DecisionLab selected={selected} selectedId={selectedId} choose={setSelectedId} run={run}/>}
+      {view==="EVIDENCE"&&<EvidenceVault inspect={id=>{setSelectedId(id);setView("COMMITTEE")}}/>}
+      {view==="GRAVEYARD"&&<Graveyard inspect={id=>{setSelectedId(id);setView("COMMITTEE")}}/>}
+    </section>
+    {reviewOpen&&selected&&<ReviewModal item={selected} stage={stage} close={()=>setReviewOpen(false)} rerun={()=>setStage(0)}/>} 
+  </main>
 }
+
+function PageIntro({step,title,body}: {step:string,title:string,body:string}){return <div className="page-intro"><div><p>{step}</p><h1>{title}</h1></div><p>{body}</p></div>}
+function Badge({decision}:{decision:Decision}){return <span className={`badge b-${decision.toLowerCase().replaceAll(" ","-")}`}>{labels[decision]}</span>}
+
+function Portfolio({onSelect}:{onSelect:(id:string)=>void}){return <><PageIntro step="STEP 1 · RESEARCH PORTFOLIO" title="What are we trying to prove?" body="Each experiment starts as a question—not a promise. Compare what was tested, how much evidence exists, and where the research stands."/><div className="summary"><span><strong>6</strong><small>hypotheses tested</small></span><span><strong>3</strong><small>still active</small></span><span><strong>3</strong><small>stopped</small></span><span><strong>$83k</strong><small>modeled effort protected</small></span></div><section className="experiment-table"><div className="table-title"><h2>Research experiments</h2><p>Select an experiment to take it into the Decision Lab.</p></div>{experiments.map(x=><button className="experiment-card" key={x.id} onClick={()=>onSelect(x.id)}><span className="number">{x.family}</span><span className="experiment-copy"><small>{x.market}</small><strong>{x.name}</strong><p>{x.question}</p></span><span className="experiment-result"><small>WHAT WE LEARNED</small><p>{x.finding}</p></span><span className="experiment-status"><Badge decision={x.decision}/><b>{x.sample}</b></span><span className="arrow">→</span></button>)}</section></>}
+
+function DecisionLab({selected,selectedId,choose,run}:{selected?:Experiment,selectedId:string|null,choose:(x:string)=>void,run:(x:string)=>void}){return <><PageIntro step="STEP 2 · DECISION LAB" title="Should this idea receive more capital?" body="Choose one experiment. QuantOS will rebuild its economics, challenge its evidence, and apply the same promotion rules every time."/><div className="decision-layout"><section className="selector"><div className="table-title"><h2>1. Choose an experiment</h2><p>Nothing is analyzed until you make a selection.</p></div>{experiments.map(x=><button key={x.id} className={selectedId===x.id?"chosen":""} onClick={()=>choose(x.id)}><i>{selectedId===x.id?"✓":""}</i><span><strong>{x.name}</strong><small>{x.family} · {x.sample}</small></span><Badge decision={x.decision}/></button>)}</section><section className={`review-setup ${!selected?"empty":""}`}>{!selected?<div className="empty-state"><span>1</span><h2>Select an experiment</h2><p>Choose a research question on the left. We’ll explain the hypothesis and show exactly what QuantOS will test.</p></div>:<><p className="mini-label">2. UNDERSTAND THE QUESTION</p><h2>{selected.question}</h2><div className="before-grid"><span><small>OBSERVATIONS</small><strong>{selected.sample}</strong></span><span><small>HEADLINE RESULT</small><strong>{selected.gross}</strong></span><span><small>MODELED COST</small><strong>{selected.friction}</strong></span></div><div className="plain"><small>CURRENT EVIDENCE</small><p>{selected.finding}</p></div><div className="will-check"><small>3. QUANTOS WILL CHECK</small>{stages.map((s,i)=><p key={s[0]}><b>0{i+1}</b><span><strong>{s[0]}</strong>{s[1]}</span></p>)}</div><button className="run-review" onClick={()=>run(selected.id)}>Run full evidence review <span>→</span></button></>}</section></div></>}
+
+function EvidenceVault({inspect}:{inspect:(id:string)=>void}){return <><PageIntro step="STEP 3 · EVIDENCE VAULT" title="Can someone reproduce the decision?" body="Think of this as the receipt vault. Every decision points to frozen inputs, disclosed exclusions, named checks, and a unique fingerprint proving the record did not change."/><div className="explain-row"><article><b>01</b><h3>Frozen snapshot</h3><p>The exact data used for the review is saved locally.</p></article><article><b>02</b><h3>Visible exclusions</h3><p>Removed observations are counted and explained.</p></article><article><b>03</b><h3>Unique fingerprint</h3><p>A hash reveals if any evidence changes later.</p></article></div><section className="vault"><div className="table-title"><h2>Six reproducible research records</h2><p>Sanitized local evidence only—no accounts, API keys, or live capital.</p></div>{experiments.map(x=><article key={x.id}><div><small>EXPERIMENT</small><strong>{x.name}</strong><span>{x.family} · Schema 1.0</span></div><div><small>EVIDENCE INCLUDED</small><strong>{x.evidence.length} verified sources</strong><span>{x.evidence.join(" · ")}</span></div><div><small>DISCLOSED EXCLUSIONS</small><strong>{x.exclusions}</strong><span>Nothing silently removed</span></div><div><small>RECORD FINGERPRINT</small><code>{x.hash}</code><span>Immutable snapshot</span></div><button onClick={()=>inspect(x.id)}>Inspect decision →</button></article>)}</section></>}
+
+function Graveyard({inspect}:{inspect:(id:string)=>void}){const dead=experiments.filter(x=>x.decision==="REJECT");return <><PageIntro step="STEP 4 · RESEARCH GRAVEYARD" title="What did we stop—and what did that save?" body="Failed ideas are not hidden. QuantOS preserves why each hypothesis died so the same mistake is not funded twice."/><div className="saved"><span><small>TOTAL MODELED PROTECTION</small><strong>$83,000</strong></span><p>Potential pilot capital, engineering effort, and operating budget that evidence prevented from moving forward.</p></div><div className="dead-grid">{dead.map(x=><article key={x.id}><Badge decision={x.decision}/><p className="mini-label">{x.family} · {x.market}</p><h2>{x.name}</h2><p className="dead-question">{x.question}</p><div className="cause"><small>WHY IT DIED</small><strong>{x.killedBy}</strong><p>{x.rationale}</p></div><div className="protected"><span><small>MODELED PROTECTION</small><strong>{x.protected}</strong></span><span><small>EVIDENCE RETAINED</small><strong>{x.evidence.length} sources</strong></span></div><button onClick={()=>inspect(x.id)}>Recreate this decision →</button></article>)}</div></>}
+
+function ReviewModal({item,stage,close,rerun}:{item:Experiment,stage:number,close:()=>void,rerun:()=>void}){const done=stage>=stages.length;return <div className="overlay"><section className={`review-modal ${done?"done":""}`} role="dialog" aria-modal="true"><button className="close" onClick={close} aria-label="Close">×</button>{!done?<><p className="mini-label">QUANTOS IS CHALLENGING THE EVIDENCE</p><h2>Should {item.name} receive more capital?</h2><div className="progress"><i style={{width:`${((stage+1)/stages.length)*100}%`}}/></div><div className="review-body"><div className="working"><span>NOW RUNNING · 0{stage+1}</span><strong>{stages[stage][0]}</strong><p>{stages[stage][1]}</p><div><b>{item.sample}<small>observations</small></b><b>{item.gross}<small>headline edge</small></b><b>{item.friction}<small>real-world costs</small></b></div></div><ol>{stages.map((s,i)=><li className={i<stage?"complete":i===stage?"active":""} key={s[0]}><i>{i<stage?"✓":i+1}</i><span><strong>{s[0]}</strong><small>{i<stage?"Complete":i===stage?"Analyzing…":"Waiting"}</small></span></li>)}</ol></div></>:<><p className="mini-label center">EVIDENCE REVIEW COMPLETE</p><h2 className="center">{item.name}</h2><div className={`big-decision d-${item.decision.toLowerCase().replaceAll(" ","-")}`}><small>CAPITAL DECISION</small><strong>{labels[item.decision]}</strong><p>{item.finding}</p></div><div className="decision-proof"><div><small>WHY QUANTOS DECIDED THIS</small><p>{item.rationale}</p><aside><small>NEXT ACTION</small><strong>{item.next}</strong></aside></div><div className="math"><small>THE ECONOMICS</small><p><span>Headline result</span><b>{item.gross}</b></p><p><span>Minus costs</span><b>−{item.friction}</b></p><p className="net"><span>Usable result</span><b>{item.expectancy}</b></p><p><span>Evidence confidence</span><b>{item.confidence}%</b></p></div></div><footer><span>Based on {item.evidence.length} verified sources · Record {item.hash}</span><button onClick={rerun}>Run again</button><button onClick={close}>Return to Decision Lab</button></footer></>}</section></div>}
