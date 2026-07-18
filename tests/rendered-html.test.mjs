@@ -18,15 +18,17 @@ test("server renders the QuantOS submission experience", async () => {
   assert.match(html, /<title>QuantOS/);
   assert.match(html, /Capital follows evidence/);
   assert.match(html, /Research graveyard/);
-  assert.match(html, /Open committee decision/);
+  assert.match(html, /Run the evidence review/);
   assert.doesNotMatch(html, /Your site is taking shape|Codex is working/);
 });
 
-test("includes the evidence-constrained committee implementation", async () => {
+test("includes the staged evidence review implementation", async () => {
   const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
-  assert.match(source, /AI INVESTMENT COMMITTEE/);
-  assert.match(source, /MISSING BEFORE PROMOTION/);
-  assert.match(source, /Deterministic metrics computed before model review/);
+  assert.match(source, /QUANTOS EVIDENCE REVIEW/);
+  assert.match(source, /REQUIRED BEFORE PROMOTION/);
+  assert.match(source, /Metrics computed before AI review/);
+  assert.match(source, /analysisStages/);
+  assert.match(source, /CAPITAL DECISION/);
 });
 
 test("ships six sanitized immutable evidence snapshots", async () => {
