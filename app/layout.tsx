@@ -14,16 +14,18 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://quantos-research-os.rajesh-uc.chatgpt.site"),
-  title: "QuantOS — Thesis Investment Lab",
-  description: "Two governed investment tracks for finding independent social convergence, confirming the thesis, and protecting capital.",
+  title: "QuantOS — Stop Funding Weak Trading Ideas",
+  description: "QuantOS turns quantitative hypotheses into audited capital decisions before weak research consumes months of work or real money.",
   openGraph: {
-    title: "QuantOS — Fewer trades. Bigger theses.",
-    description: "Independent convergence, objective confirmation, disciplined exits.",
+    title: "QuantOS — Capital follows evidence.",
+    description: "An AI-native operating system for disciplined quantitative research.",
+    images: [{ url: "/og-v2.png", width: 1200, height: 630, alt: "QuantOS — Capital follows evidence." }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "QuantOS — Fewer trades. Bigger theses.",
-    description: "Independent convergence, objective confirmation, disciplined exits.",
+    title: "QuantOS — Capital follows evidence.",
+    description: "An AI-native operating system for disciplined quantitative research.",
+    images: ["/og-v2.png"],
   },
   icons: {
     icon: "/favicon.svg",
