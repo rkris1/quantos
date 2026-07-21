@@ -10,6 +10,7 @@ QuantOS turns disconnected strategy research into a governed experiment portfoli
 
 - **Live product:** [quantos-research-os.rajesh-uc.chatgpt.site](https://quantos-research-os.rajesh-uc.chatgpt.site)
 - **Build Week demo:** [QuantOS — AI-Native Quantitative Research](https://youtu.be/YwzMOXRYr6M)
+- **Source code:** [github.com/rkris1/quantos](https://github.com/rkris1/quantos)
 - **Build Week track:** Work & Productivity
 - **Primary Codex session:** `019f7284-b69c-7702-8636-e758e2ace0c7`
 
@@ -114,7 +115,7 @@ Key human decisions remained explicit: which hypotheses entered the portfolio, w
 - [x] Under-three-minute public YouTube demo
 - [x] Build Week `/feedback` session ID
 - [x] Codex and GPT-5.6 implementation explanation
-- [ ] Publish or share the final code repository for judging
+- [x] Public MIT-licensed code repository for judging
 - [ ] Complete and submit the Devpost entry
 
 ## Build Week thesis
