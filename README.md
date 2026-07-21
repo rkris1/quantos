@@ -6,6 +6,13 @@ QuantOS turns disconnected strategy research into a governed experiment portfoli
 
 > QuantOS does not promise to find winning trades. It helps researchers avoid deploying strategies that never deserved capital.
 
+## Try QuantOS
+
+- **Live product:** [quantos-research-os.rajesh-uc.chatgpt.site](https://quantos-research-os.rajesh-uc.chatgpt.site)
+- **Build Week demo:** [QuantOS — AI-Native Quantitative Research](https://youtu.be/YwzMOXRYr6M)
+- **Build Week track:** Work & Productivity
+- **Primary Codex session:** `019f7284-b69c-7702-8636-e758e2ace0c7`
+
 ## Why it exists
 
 Institutional quantitative teams have researchers, data engineers, software engineers, risk managers, auditors, and investment committees. Independent researchers do not. QuantOS explores whether one builder working with Codex and GPT can operate with more of that rigor—without presenting AI as an ungrounded trading oracle.
@@ -84,6 +91,14 @@ This submission is a read-only, local-evidence demonstration. It does not place 
 
 The committee interaction is a deterministic demo of an evidence-constrained AI workflow. Its decisions and rationales are stored with each curated snapshot so judges receive a reliable offline experience. A production implementation would call a model with the same normalized evidence contract, validate its structured response, and retain the complete model/version/prompt audit record.
 
+## How Codex and GPT-5.6 were used
+
+QuantOS was built part-time by one independent builder using Codex and GPT-5.6 as an extended product, engineering, and research team. Codex accelerated the implementation loop: inspecting earlier research artifacts, shaping the normalized experiment contract, generating and revising the application, validating production builds, and deploying the working site. It also helped turn user feedback into concrete changes to navigation, progressive disclosure, review pacing, accessibility, and the plain-English capital explanation.
+
+GPT-5.6 supported the reasoning-intensive parts of the workflow: comparing heterogeneous research families, challenging product and evidence assumptions, translating basis-point economics into understandable dollar examples, and refining the evidence-constrained decision narrative. The submitted demo remains deterministic and auditable: curated decisions are stored locally rather than generated live, so every judge sees the same result and no model is presented as an autonomous trading oracle.
+
+Key human decisions remained explicit: which hypotheses entered the portfolio, what evidence qualified, which costs and failure modes mattered, and whether a result deserved additional time or capital. AI increased the builder's leverage; it did not replace financial judgment.
+
 ## Submission checklist
 
 - [x] Runnable public-facing product with no external accounts
@@ -95,10 +110,12 @@ The committee interaction is a deterministic demo of an evidence-constrained AI 
 - [x] Sanitized local evidence package
 - [x] Offline demo mode
 - [x] Build and evidence tests
-- [ ] Add final public repository URL
-- [ ] Add Build Week `/feedback` session ID
-- [ ] Record and link the under-three-minute YouTube demo
-- [ ] Add final screenshots and Devpost copy
+- [x] Public live product URL
+- [x] Under-three-minute public YouTube demo
+- [x] Build Week `/feedback` session ID
+- [x] Codex and GPT-5.6 implementation explanation
+- [ ] Publish or share the final code repository for judging
+- [ ] Complete and submit the Devpost entry
 
 ## Build Week thesis
 
